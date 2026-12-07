@@ -4,8 +4,9 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-qo!ap2idel_vld%n=*2(kda5y^+tn(@1xfsiq@z7h3-2wds@di'
-DEBUG = True  # Keep True for development
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost','exam.pythonanywhere.com']
+DEBUG = False
+ALLOWED_HOSTS = ['*']
+
 
 # Apps
 INSTALLED_APPS = [
