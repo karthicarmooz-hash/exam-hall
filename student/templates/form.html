@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ page_title|safe }}{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* GLASS CARD */
+.glass-card{
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(20px);
+border-radius:20px;
+border:1px solid rgba(255,255,255,0.12);
+box-shadow:0 0 30px rgba(199,125,255,0.25);
+transition:0.3s;
+}
+
+.glass-card:hover{
+transform:translateY(-5px);
+box-shadow:0 0 40px rgba(199,125,255,0.5);
+}
+
+/* TITLE */
+.page-title{
+font-family:'Orbitron',sans-serif;
+letter-spacing:2px;
+}
+
+/* UPLOAD BOX */
+.upload-box{
+border:2px dashed rgba(199,125,255,0.5);
+border-radius:15px;
+padding:40px;
+text-align:center;
+cursor:pointer;
+transition:0.3s;
+}
+
+.upload-box:hover{
+background:rgba(199,125,255,0.1);
+}
+
+.upload-icon{
+font-size:40px;
+color:#c77dff;
+}
+
+/* BUTTON */
+.neon-btn{
+border:none;
+background:linear-gradient(120deg,#c77dff,#7b2cff);
+color:#fff;
+padding:10px 25px;
+border-radius:10px;
+box-shadow:0 0 15px rgba(199,125,255,0.7);
+transition:0.3s;
+}
+
+.neon-btn:hover{
+transform:translateY(-3px);
+box-shadow:0 0 30px rgba(199,125,255,1);
+}
+
+/* TABLE */
+.glass-table{
+color:#fff;
+border-radius:12px;
+overflow:hidden;
+}
+
+.glass-table thead{
+background:rgba(199,125,255,0.2);
+}
+
+.glass-table tbody tr{
+transition:0.3s;
+}
+
+.glass-table tbody tr:hover{
+background:rgba(199,125,255,0.15);
+transform:scale(1.01);
+}
+
+/* INFO TEXT */
+.info-text{
+color:#bbb;
+font-size:14px;
+}
+
+</style>
+
+<div class="container mt-4">
+
+<!-- UPLOAD CARD -->
+<div class="glass-card p-4 mb-5">
+
+<h3 class="page-title mb-4">
+<i class="bi bi-cloud-upload"></i> {{ label|safe }}
+</h3>
+
+{% if error %}
+<div class="alert alert-danger">{{ error }}</div>
+{% endif %}
+
+<form method="post" enctype="multipart/form-data" action="{{ form.action|default:request.path }}">
+{% csrf_token %}
+
+<!-- DRAG & DROP -->
+<label class="upload-box w-100 mb-3">
+<div class="upload-icon"><i class="bi bi-upload"></i></div>
+<p class="mt-2">Drag & Drop CSV file here or click to upload</p>
+
+{{ form.file }}
+</label>
+
+<div class="mb-3 text-light">
+{{ form.as_p }}
+</div>
+
+<button type="submit" class="neon-btn">
+<i class="bi bi-upload"></i> Upload File
+</button>
+
+</form>
+
+</div>
+
+<!-- HALL SAMPLE -->
+{% if hall_upload %}
+<div class="glass-card p-4 mb-5">
+
+<h4 class="page-title mb-3">
+<i class="bi bi-table"></i> Sample CSV Format
+</h4>
+
+<p class="info-text mb-4">
+Prepare your <b>.csv</b> file like this format.
+</p>
+
+<div class="table-responsive">
+<table class="table glass-table table-hover text-center">
+
+<thead>
+<tr>
+<th>Rows</th>
+<th>Columns</th>
+<th>Hall Name</th>
+<th>Department</th>
+<th>Max Row</th>
+<th>Max Column</th>
+</tr>
+</thead>
+
+<tbody>
+<tr><td>3</td><td>2</td><td>L1</td><td>Mechanical</td><td>5</td><td>2</td></tr>
+<tr><td>4</td><td>3</td><td>L2</td><td>Mechanical</td><td>5</td><td>3</td></tr>
+<tr><td>5</td><td>3</td><td>L3</td><td>Civil</td><td>6</td><td>3</td></tr>
+<tr><td>3</td><td>3</td><td>C1</td><td>Civil</td><td>5</td><td>3</td></tr>
+<tr><td>3</td><td>2</td><td>C2</td><td>Computer</td><td>5</td><td>3</td></tr>
+</tbody>
+
+</table>
+</div>
+
+</div>
+{% endif %}
+
+<!-- STUDENT SAMPLE -->
+{% if student_upload %}
+<div class="glass-card p-4 mb-5">
+
+<h4 class="page-title mb-3">
+<i class="bi bi-people"></i> Student CSV Format
+</h4>
+
+<p class="info-text mb-4">
+Use comma-separated subject codes.
+</p>
+
+<div class="table-responsive">
+<table class="table glass-table table-hover text-center">
+
+<thead>
+<tr>
+<th>Seat</th>
+<th>Name</th>
+<th>Reg No</th>
+<th>Dept</th>
+<th>Subjects</th>
+<th>Sem</th>
+<th>Type</th>
+</tr>
+</thead>
+
+<tbody>
+<tr><td>1</td><td>Student 1</td><td>REG001</td><td>CHE</td><td>CHE101,CHE102</td><td>3</td><td>R</td></tr>
+<tr><td>2</td><td>Student 2</td><td>REG002</td><td>ME</td><td>ME201,ME202</td><td>4</td><td>S</td></tr>
+<tr><td>3</td><td>Student 3</td><td>REG003</td><td>EEE</td><td>EEE301</td><td>5</td><td>R</td></tr>
+<tr><td>4</td><td>Student 4</td><td>REG004</td><td>Civil</td><td>CE101,CE102</td><td>3</td><td>R</td></tr>
+<tr><td>5</td><td>Student 5</td><td>REG005</td><td>CHE</td><td>CHE103</td><td>3</td><td>S</td></tr>
+</tbody>
+
+</table>
+</div>
+
+</div>
+{% endif %}
+
+</div>
+
+{% endblock %}

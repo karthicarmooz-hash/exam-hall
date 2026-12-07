@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% load groups %}
+
+{% block content %}
+
+<style>
+
+.dashboard-page{
+    padding:70px 40px;
+    max-width:1200px;
+    margin:auto;
+}
+
+/* HEADER */
+.page-title{
+    font-family:'Orbitron',sans-serif;
+    letter-spacing:3px;
+    margin-bottom:10px;
+}
+
+.page-subtitle{
+    color:#bbb;
+    margin-bottom:40px;
+}
+
+/* GRID */
+.menu-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:28px;
+}
+
+/* CARD */
+.menu-card{
+    position:relative;
+    background:linear-gradient(145deg,#1a0633,#0d021a);
+    border:1px solid rgba(199,125,255,0.35);
+    border-radius:16px;
+    padding:28px;
+    text-decoration:none;
+    color:white;
+    transition:0.35s;
+    overflow:hidden;
+}
+
+/* glow border animation */
+.menu-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:16px;
+    padding:1px;
+    background:linear-gradient(120deg,transparent,#c77dff,transparent);
+    opacity:0;
+    transition:.3s;
+}
+
+.menu-card:hover::before{
+    opacity:1;
+}
+
+/* hover effect */
+.menu-card:hover{
+    transform:translateY(-8px) scale(1.02);
+    box-shadow:0 0 30px rgba(199,125,255,0.35);
+}
+
+/* ICON */
+.menu-icon{
+    font-size:28px;
+    color:#c77dff;
+    margin-bottom:14px;
+}
+
+/* TITLE */
+.menu-title{
+    font-size:18px;
+    font-weight:600;
+    margin-bottom:6px;
+}
+
+/* DESCRIPTION */
+.menu-desc{
+    font-size:13px;
+    color:#9a9a9a;
+}
+
+</style>
+
+<div class="dashboard-page">
+
+<h2 class="page-title">Dashboard</h2>
+<div class="page-subtitle">
+Quick access to all system features
+</div>
+
+<div class="menu-grid">
+
+{% if user.is_superuser or user|has_group:"Teacher" %}
+
+<a href="{% url 'student_list' %}" class="menu-card">
+<div class="menu-icon"><i class="bi bi-people"></i></div>
+<div class="menu-title">Students</div>
+<div class="menu-desc">Manage and view student records</div>
+</a>
+
+<a href="{% url 'upload_exam_hall' %}" class="menu-card">
+<div class="menu-icon"><i class="bi bi-cloud-upload"></i></div>
+<div class="menu-title">Upload Hall</div>
+<div class="menu-desc">Add new exam halls</div>
+</a>
+
+<a href="{% url 'hall_list' %}" class="menu-card">
+<div class="menu-icon"><i class="bi bi-building"></i></div>
+<div class="menu-title">Hall List</div>
+<div class="menu-desc">View available halls</div>
+</a>
+
+<a href="{% url 'student_upload' %}" class="menu-card">
+<div class="menu-icon"><i class="bi bi-person-plus"></i></div>
+<div class="menu-title">Student Upload</div>
+<div class="menu-desc">Upload bulk student data</div>
+</a>
+
+<a href="{% url 'exam_list' %}" class="menu-card">
+<div class="menu-icon"><i class="bi bi-journal-text"></i></div>
+<div class="menu-title">Exams</div>
+<div class="menu-desc">Create and manage exams</div>
+</a>
+
+<a href="{% url 'report' %}" class="menu-card">
+<div class="menu-icon"><i class="bi bi-bar-chart"></i></div>
+<div class="menu-title">Reports</div>
+<div class="menu-desc">Generate exam reports</div>
+</a>
+
+{% endif %}
+
+</div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Seating Arrangement PDF</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1, h2 { text-align: left; }
+        h2 { margin-bottom: 2rem; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid black; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .th-hall-name { text-align: center; font-weight: bold; }
+        
+        /* Page break style for PDF */
+        .page-break { page-break-before: always; }
+    </style>
+</head>
+<body>
+    <h2>Seating Arrangement</h2>
+
+    {% for hall_number, hall_info in hall_data.items %}
+        <div {% if forloop.counter is not 1 %}class="page-break"{% endif %}>
+            <table>
+                <thead>
+                    <tr>
+                        <th colspan="4" class="th-hall-name"><b>Hall: </b>{{ hall_info.name }}</th>
+                    </tr>
+                    <tr>
+                        <th>Seat</th>
+                        <th>Name</th>
+                        <th>Register Number</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for department, data in hall_info.department_sorted.items %}
+                        {% for student in data.students %}
+                        <tr>
+                            <td>{{ student.seat_number }}</td>
+                            <td>{{ student.name }}</td>
+                            <td>{{ student.reg_number }}</td>
+                            <td>{{ student.department }}</td>
+                        </tr>
+                        {% endfor %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endfor %}
+</body>
+</html>

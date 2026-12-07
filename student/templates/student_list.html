@@ -1,0 +1,293 @@
+{% extends 'base.html' %}
+{% load groups %}
+
+{% block title %}Student List{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* GLASS CARD */
+.glass-card{
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(20px);
+border-radius:20px;
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:0 0 30px rgba(199,125,255,0.25);
+}
+
+/* TITLE */
+.page-title{
+font-family:'Orbitron',sans-serif;
+letter-spacing:2px;
+}
+
+/* TABLE */
+.glass-table{
+color:#fff;
+}
+
+.glass-table thead{
+background:rgba(199,125,255,0.2);
+}
+
+.glass-table tbody tr{
+transition:0.3s;
+}
+
+.glass-table tbody tr:hover{
+background:rgba(199,125,255,0.15);
+}
+
+/* SEARCH */
+.search-box{
+border-radius:10px;
+padding:10px;
+border:none;
+background:rgba(255,255,255,0.08);
+color:#fff;
+width:100%;
+}
+
+/* CHECKBOX */
+input[type="checkbox"]{
+transform:scale(1.2);
+cursor:pointer;
+}
+
+/* MODERN BUTTONS */
+
+/* PRIMARY */
+.btn-modern{
+display:inline-flex;
+align-items:center;
+gap:8px;
+padding:10px 18px;
+border-radius:12px;
+border:none;
+color:#fff;
+background:linear-gradient(135deg,#c77dff,#7b2cff);
+box-shadow:0 4px 20px rgba(199,125,255,0.5);
+transition:0.3s;
+}
+
+.btn-modern:hover{
+transform:translateY(-3px);
+box-shadow:0 6px 30px rgba(199,125,255,0.8);
+}
+
+/* DANGER */
+.btn-danger-modern{
+display:inline-flex;
+align-items:center;
+gap:8px;
+padding:10px 18px;
+border-radius:12px;
+border:none;
+color:#fff;
+background:linear-gradient(135deg,#ff4d4d,#cc0000);
+box-shadow:0 4px 20px rgba(255,77,77,0.5);
+transition:0.3s;
+}
+
+.btn-danger-modern:hover{
+transform:translateY(-3px);
+box-shadow:0 6px 30px rgba(255,77,77,0.8);
+}
+
+/* ICON BUTTON */
+.btn-icon{
+width:36px;
+height:36px;
+display:flex;
+align-items:center;
+justify-content:center;
+border-radius:10px;
+background:rgba(255,255,255,0.08);
+color:#fff;
+transition:0.3s;
+}
+
+.btn-icon:hover{
+background:#c77dff;
+transform:scale(1.1);
+}
+
+/* WARNING */
+.btn-warning-modern{
+background:linear-gradient(135deg,#f1c40f,#f39c12);
+color:#000;
+}
+
+/* ACTION GROUP */
+.action-group{
+display:flex;
+gap:6px;
+justify-content:center;
+}
+
+</style>
+
+<div class="container mt-4">
+
+<div class="glass-card p-4">
+
+<!-- HEADER -->
+<div class="row align-items-center mb-4">
+
+<div class="col-md-4">
+<h3 class="page-title">STUDENT LIST</h3>
+</div>
+
+<div class="col-md-4">
+<input type="text" id="searchInput" class="search-box" placeholder="🔍 Search students...">
+</div>
+
+<div class="col-md-4 text-md-end mt-3 mt-md-0">
+
+{% if request.user|has_group:"Teacher" or request.user.is_superuser %}
+<a href="{% url 'exam_list' %}" class="btn-modern me-2">
+<i class="bi bi-grid"></i> Seating
+</a>
+{% endif %}
+
+<button type="submit" form="bulkDeleteForm" class="btn-danger-modern">
+<i class="bi bi-trash"></i> Delete
+</button>
+
+</div>
+
+</div>
+
+<!-- TABLE -->
+<form method="post" action="{% url 'student_bulk_delete' %}" id="bulkDeleteForm">
+{% csrf_token %}
+
+<div class="table-responsive">
+
+<table class="table glass-table text-center" id="studentTable">
+
+<thead>
+<tr>
+<th><input type="checkbox" id="selectAll"></th>
+<th>#</th>
+<th>Name</th>
+<th>Reg No</th>
+<th>Dept</th>
+<th>Institution</th>
+<th>Sem</th>
+<th>Type</th>
+<th>Subjects</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for student in student_list %}
+<tr>
+
+<td>
+<input type="checkbox" name="selected_students" value="{{ student.id }}">
+</td>
+
+<td>{{ forloop.counter }}</td>
+<td>{{ student.name }}</td>
+<td>{{ student.reg_number }}</td>
+<td>{{ student.department }}</td>
+<td>{{ student.institution|default:"-" }}</td>
+<td>{{ student.semester|default:"-" }}</td>
+<td>{{ student.get_type_display|default:"-" }}</td>
+
+<td>
+{% for subject in student.subjects.all %}
+{{ subject.code }}{% if not forloop.last %}, {% endif %}
+{% empty %}
+-
+{% endfor %}
+</td>
+
+<td>
+<div class="action-group">
+
+<a href="{% url 'student_edit' student.id %}" class="btn-icon" title="Edit">
+<i class="bi bi-pencil"></i>
+</a>
+
+{% if request.user|has_group:"Teacher" or request.user.is_superuser %}
+<a href="{% url 'reset_student_password' student.id %}"
+   class="btn-icon btn-warning-modern"
+   title="Reset Password"
+   onclick="return confirm('Reset password to student123?');">
+<i class="bi bi-key"></i>
+</a>
+{% endif %}
+
+<a href="{% url 'student_delete' student.id %}"
+   class="btn-icon"
+   style="background:rgba(255,77,77,0.2);"
+   title="Delete"
+   onclick="return confirm('Delete this student?');">
+<i class="bi bi-trash"></i>
+</a>
+
+</div>
+</td>
+
+</tr>
+{% empty %}
+<tr>
+<td colspan="10" class="text-center text-muted">
+No Students Found
+</td>
+</tr>
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+</form>
+
+</div>
+</div>
+
+<script>
+
+/* SELECT ALL */
+document.getElementById("selectAll").addEventListener("click", function(){
+document.querySelectorAll('input[name="selected_students"]').forEach(cb=>{
+cb.checked = this.checked;
+});
+});
+
+/* SMART SEARCH */
+document.getElementById("searchInput").addEventListener("keyup", function(){
+
+let value = this.value.toLowerCase().trim();
+let rows = document.querySelectorAll("#studentTable tbody tr");
+
+rows.forEach(row => {
+
+let name = row.children[2].innerText.toLowerCase();
+let reg = row.children[3].innerText.toLowerCase();
+let dept = row.children[4].innerText.toLowerCase();
+
+if(
+name.includes(value) ||
+reg.includes(value) ||
+dept.includes(value)
+){
+row.style.display = "";
+}else{
+row.style.display = "none";
+}
+
+});
+
+});
+
+</script>
+
+{% endblock %}

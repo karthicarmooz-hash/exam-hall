@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hall Allocation PDF</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    margin:30px;
+    font-size:13px;
+}
+
+h2{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+}
+
+th,td{
+    border:1px solid black;
+    padding:8px;
+    vertical-align:top;
+    word-wrap:break-word;
+}
+
+th{
+    background:#f2f2f2;
+    text-align:center;
+}
+
+.dep-name{
+    text-align:center;
+    font-weight:bold;
+    background:#eaeaea;
+}
+
+.hall-col{
+    width:15%;
+    text-align:center;
+    font-weight:bold;
+}
+
+.reg-col{
+    width:70%;
+}
+
+.total-col{
+    width:15%;
+    text-align:center;
+}
+
+.reg-list{
+    line-height:1.6;
+}
+
+.page-break{
+    page-break-before:always;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Hall Allocation</h2>
+
+<table>
+
+<thead>
+<tr>
+<th class="hall-col">Hall</th>
+<th class="reg-col">Register Numbers</th>
+<th class="total-col">Total</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for hall_dep_name, hall_dep_data in hall_data.items %}
+
+<tr>
+<td colspan="3" class="dep-name">{{hall_dep_name}}</td>
+</tr>
+
+{% for hall_data in hall_dep_data %}
+
+<tr>
+
+<td class="hall-col">
+{{hall_data.name}}
+</td>
+
+<td class="reg-col">
+
+<div class="reg-list">
+
+{% for seat_data in hall_data.department_sorted.values %}
+    {% for student in seat_data.students %}
+        {{student.reg_number}}{% if not forloop.last %}, {% endif %}
+    {% endfor %}
+{% endfor %}
+
+</div>
+
+</td>
+
+<td class="total-col">
+{{hall_data.total_count}}
+</td>
+
+</tr>
+
+{% endfor %}
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</body>
+</html>

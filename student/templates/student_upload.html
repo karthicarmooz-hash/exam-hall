@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+
+{% block title %}Seating Arrangement{% endblock %}
+
+{% block content %}
+<style>
+.glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(199,125,255,0.25);
+}
+
+.page-title {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 2px;
+}
+
+.glass-table {
+    color: #fff;
+}
+
+.glass-table thead {
+    background: rgba(199,125,255,0.18);
+}
+
+.glass-table th,
+.glass-table td {
+    border-color: rgba(255,255,255,0.12);
+}
+
+.glass-table tbody tr:hover {
+    background: rgba(199,125,255,0.12);
+}
+
+.neon-btn {
+    border: 1px solid #c77dff;
+    background: transparent;
+    color: #fff;
+    box-shadow: 0 0 10px #c77dff;
+    transition: 0.3s;
+}
+
+.neon-btn:hover {
+    background: #c77dff;
+    color: #000;
+}
+
+.neon-btn-success {
+    border: 1px solid #2ecc71;
+    color: #2ecc71;
+    box-shadow: 0 0 10px #2ecc71;
+}
+
+.neon-btn-success:hover {
+    background: #2ecc71;
+    color: #000;
+}
+</style>
+
+<div class="container">
+    <div class="glass-card p-4 mb-5">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="page-title">SEATING ARRANGEMENT</h3>
+                <p class="text-secondary">Exam hall seat allocation</p>
+            </div>
+
+            <div>
+                <a href="{% url 'download_seating' %}" class="btn neon-btn-success">
+                    <i class="bi bi-download"></i> Download CSV
+                </a>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table glass-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Seat</th>
+                        <th>Name</th>
+                        <th>Register Number</th>
+                        <th>Department</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.seat }}</td>
+                        <td>{{ student.name }}</td>
+                        <td>{{ student.register_number }}</td>
+                        <td>{{ student.department }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted">
+                            No seating data available
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

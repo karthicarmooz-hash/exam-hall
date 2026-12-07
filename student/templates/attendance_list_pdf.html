@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Attendance List - Hall {{ hall_number }}</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    padding:30px;
+}
+
+h2{
+    text-align:center;
+}
+
+h4{
+    margin-bottom:10px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:10px;
+}
+
+th,td{
+    border:1px solid black;
+    padding:8px;
+    text-align:left;
+}
+
+th{
+    background:#f2f2f2;
+    text-align:center;
+}
+
+.sign{
+    height:35px;
+}
+
+.page-break{
+    page-break-before:always;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h2>Attendance List</h2>
+
+<h4>Hall : <b>{{ hall_number }}</b></h4>
+
+{% for subject, details in subject_sorted.items %}
+
+<h4>Subject : <b>{{ subject }}</b></h4>
+
+<table>
+
+<tr>
+<th>Sl. No.</th>
+<th>Register Number</th>
+<th>Name</th>
+<th>Department</th>
+<th>Signature</th>
+</tr>
+
+{% for student in details.students %}
+
+<tr>
+<td>{{ forloop.counter }}</td>
+<td>{{ student.reg_number }}</td>
+<td>{{ student.name }}</td>
+<td>{{ student.department }}</td>
+<td class="sign"></td>
+</tr>
+
+{% empty %}
+
+<tr>
+<td colspan="5">No students available</td>
+</tr>
+
+{% endfor %}
+
+</table>
+
+{% if not forloop.last %}
+<div class="page-break"></div>
+{% endif %}
+
+{% endfor %}
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Seating Arrangement{% endblock %}
+
+{% block content %}
+<style>
+.glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(199,125,255,0.25);
+}
+
+.glass-table {
+    color: #fff;
+}
+
+.glass-table thead {
+    background: rgba(199,125,255,0.18);
+}
+
+.glass-table th,
+.glass-table td {
+    border-color: rgba(255,255,255,0.12);
+    vertical-align: top;
+}
+
+.glass-table tbody tr:hover {
+    background: rgba(199,125,255,0.12);
+}
+
+.page-title {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 2px;
+}
+
+.badge-neon {
+    display: inline-block;
+    margin: 3px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    border: 1px solid #c77dff;
+    box-shadow: 0 0 8px #c77dff;
+    font-size: 0.85rem;
+}
+</style>
+
+<div class="container">
+    <div class="glass-card p-4">
+
+        <div class="mb-4">
+            <h3 class="page-title">SEATING ARRANGEMENT</h3>
+            <p class="text-secondary">
+                Hall-wise student seating details
+            </p>
+        </div>
+
+        {% if grouped_data %}
+        <div class="table-responsive">
+            <table class="table glass-table table-hover">
+                <thead>
+                    <tr>
+                        <th>Hall</th>
+                        <th>Register Numbers</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for hall_info in grouped_data %}
+                    <tr>
+                        <td class="fw-bold">{{ hall_info.hall }}</td>
+
+                        <td>
+                            {% for reg in hall_info.students %}
+                                <span class="badge-neon">{{ reg }}</span>
+                            {% endfor %}
+                        </td>
+
+                        <td class="fw-bold">{{ hall_info.total }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+            <p class="text-center text-muted py-4">
+                No seating arrangement data available.
+            </p>
+        {% endif %}
+
+        <div class="text-end mt-4">
+            <a href="{% url 'home' %}" class="btn neon-btn">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

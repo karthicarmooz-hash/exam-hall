@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+
+{% block title %}Exam Seating Arrangement{% endblock %}
+
+{% block content %}
+<style>
+.section-header {
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 20px;
+    margin-bottom: 40px;
+}
+
+.page-title {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 2px;
+}
+
+.neon-btn {
+    border: 1px solid #c77dff;
+    background: transparent;
+    color: #fff;
+    box-shadow: 0 0 10px #c77dff;
+    transition: 0.3s;
+}
+
+.neon-btn:hover {
+    background: #c77dff;
+    color: #000;
+}
+
+.neon-btn-outline {
+    border: 1px solid #4dabf7;
+    color: #4dabf7;
+    background: transparent;
+    box-shadow: 0 0 10px #4dabf7;
+}
+
+.neon-btn-outline:hover {
+    background: #4dabf7;
+    color: #000;
+}
+
+.glass-card {
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(199,125,255,0.25);
+    padding: 25px;
+}
+
+.glass-table {
+    color: #fff;
+}
+
+.glass-table thead {
+    background: rgba(199,125,255,0.18);
+}
+
+.glass-table th,
+.glass-table td {
+    border-color: rgba(255,255,255,0.12);
+}
+
+.glass-table tbody tr:hover {
+    background: rgba(199,125,255,0.12);
+}
+
+.hall-title {
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+</style>
+
+<div class="container">
+
+<div class="section-header">
+<div class="row align-items-center">
+
+<div class="col-md-6 mt-3">
+<h2 class="page-title">EXAM SEATING ARRANGEMENT</h2>
+</div>
+
+<div class="col-md-6 mt-3 d-flex flex-wrap justify-content-md-end gap-2">
+
+<form action="{% url 'download_seating_class_pdf' %}" method="get">
+<input type="hidden" name="purpose" value="for_class">
+<button type="submit" class="btn neon-btn">
+Seat Arrangement
+</button>
+</form>
+
+<form action="{% url 'download_nb_pdf' exam.id %}" method="get">
+<input type="hidden" name="purpose" value="for_notice_board">
+<button type="submit" class="btn neon-btn-outline">
+Hall Allocation
+</button>
+</form>
+
+<form method="post">
+{% csrf_token %}
+<button type="submit" name="rearrange" class="btn neon-btn">
+Rearrange
+</button>
+</form>
+
+</div>
+</div>
+</div>
+
+{% for hall in hall_data.values %}
+<div class="glass-card mb-5">
+
+<h5 class="hall-title mb-3">
+Hall: {{ hall.name }}
+</h5>
+
+<div class="table-responsive">
+
+<table class="table glass-table table-hover">
+
+<thead>
+<tr>
+<th>Seat</th>
+<th>Name</th>
+<th>Register Number</th>
+<th>Department</th>
+<th>Subject</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for subject in hall.subject_sorted.values %}
+{% for student in subject.students %}
+
+<tr>
+<td>{{ student.seat_number }}</td>
+<td>{{ student.name }}</td>
+<td>{{ student.reg_number }}</td>
+<td>{{ student.department }}</td>
+<td>{{ student.subject_code }}</td>
+</tr>
+
+{% endfor %}
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+</div>
+{% endfor %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Registration</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* ================= BODY ================= */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:linear-gradient(180deg,#2b0a4d,#1a0633,#0d021a);
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:12px;
+color:white;
+}
+
+/* ================= SIGNUP BOX ================= */
+
+.signup-container{
+
+background:rgba(255,255,255,0.06);
+
+padding:30px 25px;
+
+border-radius:12px;
+
+width:100%;
+max-width:420px;
+
+border:1px solid rgba(255,255,255,0.08);
+
+box-shadow:0 10px 30px rgba(0,0,0,0.4);
+}
+
+h2{
+
+text-align:center;
+
+margin-bottom:22px;
+
+font-weight:500;
+}
+
+/* ================= LABELS ================= */
+
+label{
+
+display:block;
+
+margin-bottom:6px;
+
+font-size:14px;
+
+opacity:.8;
+}
+
+/* ================= INPUT ================= */
+
+input[type="text"],
+input[type="password"]{
+
+width:100%;
+
+padding:12px 14px;
+
+margin-bottom:14px;
+
+border-radius:8px;
+
+border:1px solid rgba(255,255,255,0.2);
+
+background:rgba(255,255,255,0.05);
+
+color:white;
+
+font-size:14px;
+}
+
+input::placeholder{
+color:#ccc;
+}
+
+input:focus{
+outline:none;
+border-color:#c77dff;
+}
+
+/* ================= BUTTON ================= */
+
+button{
+
+width:100%;
+
+padding:12px;
+
+background:#c77dff;
+
+border:none;
+
+border-radius:8px;
+
+font-weight:600;
+
+cursor:pointer;
+
+transition:.2s;
+}
+
+button:hover{
+background:white;
+color:#9d4edd;
+}
+
+/* ================= MESSAGES ================= */
+
+.messages{
+
+background:rgba(255,99,99,0.15);
+
+border:1px solid rgba(255,99,99,0.4);
+
+padding:10px;
+
+border-radius:8px;
+
+text-align:center;
+
+font-size:14px;
+
+margin-bottom:15px;
+}
+
+/* ================= LOGIN LINK ================= */
+
+.login-link{
+
+text-align:center;
+
+margin-top:15px;
+
+font-size:14px;
+}
+
+.login-link a{
+color:#c77dff;
+text-decoration:none;
+font-weight:500;
+}
+
+.login-link a:hover{
+color:white;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:500px){
+
+.signup-container{
+padding:24px 18px;
+}
+
+h2{
+font-size:1.6rem;
+}
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="signup-container">
+
+<h2>Student Registration</h2>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<label>Full Name</label>
+<input type="text" name="name" placeholder="Enter your full name" required>
+
+<label>Username</label>
+<input type="text" name="username" placeholder="Choose username" required>
+
+<label>Registration Number</label>
+<input type="text" name="reg_number" placeholder="Enter registration number" required>
+
+<label>Department</label>
+<input type="text" name="department" placeholder="Your department" required>
+
+<label>Password</label>
+<input type="password" name="password" placeholder="Create password" required>
+
+<button type="submit">Create Account</button>
+
+</form>
+
+{% if messages %}
+<div class="messages">
+{% for message in messages %}
+<p>{{ message }}</p>
+{% endfor %}
+</div>
+{% endif %}
+
+<div class="login-link">
+Already have an account? <a href="{% url 'login' %}">Sign in</a>
+</div>
+
+</div>
+
+</body>
+</html>

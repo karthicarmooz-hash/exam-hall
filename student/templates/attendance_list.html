@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+{% block title %}Attendance List{% endblock %}
+
+{% block content %}
+
+<style>
+/* --- Keep your existing styles --- */
+</style>
+
+<!-- PAGE HEADER -->
+<div class="container mt-4">
+    <h3 class="page-title">Attendance List</h3>
+    <p class="text-secondary mb-4">
+        View and download attendance list exam-wise.
+    </p>
+</div>
+
+<!-- EXAM-WISE ATTENDANCE -->
+{% for exam_entry in attendance_per_exam %}
+<div class="container mb-5">
+    <div class="glass-card p-4 mb-4">
+
+        <h4 class="page-title mb-2">
+            Exam Date: {{ exam_entry.exam.exam_date }} &nbsp;|&nbsp; Session: {{ exam_entry.exam.session }}
+        </h4>
+
+        {% for hall in exam_entry.halls %}
+        <div class="glass-card p-3 mb-4">
+
+            <!-- HALL HEADER -->
+            <div class="row align-items-center mb-3">
+                <div class="col-md-6">
+                    <h5 class="page-title mb-1">Hall {{ hall.hall_number }}</h5>
+                    <p class="text-secondary mb-0">
+                        Attendance list for <b>Hall {{ hall.hall_number }}</b>
+                    </p>
+                </div>
+
+                <div class="col-md-6 text-md-end mt-3 mt-md-0">
+                    <a class="btn neon-btn"
+                       href="{% url 'download_attendance_pdf' exam_id=exam_entry.exam.id hall_number=hall.hall_number %}">
+                        <i class="bi bi-download"></i> Download PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table-responsive">
+                <table class="table table-bordered glass-table table-hover">
+                    <thead>
+                        <tr>
+                            <th style="width:80px;">Sl. No.</th>
+                            <th>Register Number</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Subject</th>
+                            <th style="width:140px;">Signature</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% if hall.students %}
+                            {% for student in hall.students %}
+                            <tr>
+                                <td class="text-center">{{ student.si_no }}</td>
+                                <td>{{ student.reg_number }}</td>
+                                <td>{{ student.name }}</td>
+                                <td>{{ student.department }}</td>
+                                <td>{{ student.subject }}</td>
+                                <td></td>
+                            </tr>
+                            {% endfor %}
+                        {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center text-secondary">
+                                    No data available
+                                </td>
+                            </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+{% empty %}
+<p class="text-center text-secondary">No exams available.</p>
+{% endfor %}
+
+{% endblock %}

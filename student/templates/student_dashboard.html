@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Student Dashboard</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+background:linear-gradient(180deg,#2b0a4d,#1a0633,#0d021a);
+color:white;
+min-height:100vh;
+}
+
+.header{
+background:rgba(0,0,0,0.25);
+padding:18px 40px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid rgba(255,255,255,0.08);
+}
+
+.logout{
+text-decoration:none;
+background:#c77dff;
+color:black;
+padding:8px 16px;
+border-radius:6px;
+}
+
+.container{
+max-width:1000px;
+margin:40px auto;
+padding:20px;
+}
+
+.profile{
+display:flex;
+align-items:center;
+background:rgba(255,255,255,0.06);
+padding:20px;
+border-radius:10px;
+margin-bottom:25px;
+}
+
+.profile-icon{
+width:70px;height:70px;border-radius:50%;
+background:linear-gradient(135deg,#c77dff,#9d4edd);
+display:flex;align-items:center;justify-content:center;
+font-size:26px;margin-right:18px;
+}
+
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.06);
+padding:20px;
+border-radius:10px;
+margin-bottom:20px;
+}
+
+.card-title{
+color:#c77dff;
+margin-bottom:10px;
+}
+
+/* ✅ AUTO FIX FOR EXAM BOX */
+.exam-box{
+grid-column:1 / -1;
+}
+
+.exam-item{
+border-bottom:1px solid rgba(255,255,255,0.1);
+margin-bottom:15px;
+padding-bottom:10px;
+}
+
+/* ================= UPDATED ID CARD ================= */
+.id-badge{
+background:linear-gradient(135deg,rgba(199,125,255,0.25),rgba(157,78,221,0.15));
+border:1px solid #c77dff;
+border-radius:18px;
+padding:25px;
+position:relative;
+box-shadow:0 8px 25px rgba(199,125,255,0.25);
+overflow:hidden;
+}
+
+/* top strip */
+.id-badge::before{
+content:"STUDENT ID";
+position:absolute;
+top:0;
+left:0;
+background:#c77dff;
+color:black;
+padding:6px 14px;
+font-size:12px;
+font-weight:600;
+border-bottom-right-radius:10px;
+}
+
+/* avatar */
+.id-avatar{
+width:70px;
+height:70px;
+border-radius:50%;
+background:linear-gradient(135deg,#c77dff,#9d4edd);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:24px;
+font-weight:bold;
+margin:10px auto 15px;
+box-shadow:0 4px 12px rgba(199,125,255,0.4);
+}
+
+/* rows */
+.id-row{
+display:flex;
+justify-content:space-between;
+padding:6px 0;
+border-bottom:1px solid rgba(255,255,255,0.08);
+font-size:14px;
+}
+
+.id-label{
+color:#bbb;
+}
+
+.id-value{
+font-weight:500;
+}
+
+/* QR */
+.qr-section{
+    display:flex;
+    flex-direction:column;
+    align-items:center;   /* centers horizontally */
+    justify-content:center;
+    margin-top:18px;
+    padding-top:10px;
+}
+
+#qrcode{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-bottom:10px;   /* space above button */
+}
+
+.qr-section button{
+    padding:6px 12px;
+    background:#c77dff;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+    font-weight:500;
+}
+
+@media(max-width:700px){
+.grid{grid-template-columns:1fr;}
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+<h2>Student Examination Portal</h2>
+<a href="{% url 'logout' %}" class="logout">Sign Out</a>
+</div>
+
+<div class="container">
+
+{% if student %}
+
+<!-- PROFILE -->
+<div class="profile">
+<div class="profile-icon">{{ student.name|slice:":1"|upper }}</div>
+<div>
+<div>{{ student.name }}</div>
+<div style="opacity:.7;">Academic System</div>
+</div>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<div class="card-title">Register Number</div>
+{{ student.reg_number }}
+</div>
+
+<div class="card">
+<div class="card-title">Department</div>
+{{ student.department }}
+</div>
+
+<!-- ✅ MULTIPLE EXAMS -->
+<div class="card exam-box">
+<div class="card-title">Examination Details</div>
+
+{% if exam_details_list %}
+
+    {% for exam in exam_details_list %}
+    <div class="exam-item">
+
+        <p><b>Date:</b> {{ exam.exam_date }}</p>
+        <p><b>Session:</b> {{ exam.exam_session }}</p>
+        <p><b>Subject:</b> {{ exam.subject_code }}</p>
+
+        {% if exam.seat_info %}
+            <p><b>Hall:</b> {{ exam.seat_info.hall }}</p>
+            <p><b>Seat:</b> {{ exam.seat_info.seat_number }}</p>
+        {% else %}
+            <p>No seat assigned</p>
+        {% endif %}
+
+    </div>
+    {% endfor %}
+
+{% else %}
+    No approved exams
+{% endif %}
+
+</div>
+
+</div>
+
+<!-- ✅ UPDATED STUDENT ID CARD -->
+<div class="card">
+<div class="card-title">Student ID</div>
+
+<div class="id-badge">
+
+<div class="id-avatar">
+{{ student.name|slice:":1"|upper }}
+</div>
+
+<div class="id-row">
+<span class="id-label">Name</span>
+<span class="id-value">{{ student.name }}</span>
+</div>
+
+<div class="id-row">
+<span class="id-label">Reg No</span>
+<span class="id-value">{{ student.reg_number }}</span>
+</div>
+
+<div class="id-row">
+<span class="id-label">Dept</span>
+<span class="id-value">{{ student.department }}</span>
+</div>
+
+<div class="qr-section">
+    <div id="qrcode"></div>
+    <button onclick="downloadQR()">Download QR</button>
+</div>
+
+</div>
+</div>
+
+{% else %}
+No student found
+{% endif %}
+
+</div>
+
+<script>
+new QRCode(document.getElementById("qrcode"), {
+    text: "https://exam.pythonanywhere.com",
+    width: 120,
+    height: 120
+});
+
+function downloadQR(){
+    const canvas = document.querySelector("#qrcode canvas");
+    const link = document.createElement("a");
+    link.href = canvas.toDataURL();
+    link.download = "qr.png";
+    link.click();
+}
+</script>
+
+</body>
+</html>

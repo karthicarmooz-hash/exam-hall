@@ -1,0 +1,157 @@
+{% extends 'base.html' %}
+{% block title %}Exam Hall List{% endblock %}
+
+{% block content %}
+<style>
+.glass-card {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(199,125,255,0.25);
+}
+
+.glass-table {
+    color: #fff;
+}
+
+.glass-table thead {
+    background: rgba(199,125,255,0.15);
+}
+
+.glass-table th,
+.glass-table td {
+    border-color: rgba(255,255,255,0.1);
+    vertical-align: middle;
+}
+
+.glass-table tbody tr:hover {
+    background: rgba(199,125,255,0.12);
+}
+
+.neon-btn {
+    border: 1px solid #c77dff;
+    color: #fff;
+    background: transparent;
+    box-shadow: 0 0 10px #c77dff;
+    transition: 0.3s;
+}
+
+.neon-btn:hover {
+    background: #c77dff;
+    color: #000;
+}
+
+.neon-btn-danger {
+    border: 1px solid #ff4d4d;
+    color: #ff4d4d;
+    box-shadow: 0 0 10px #ff4d4d;
+}
+
+.neon-btn-danger:hover {
+    background: #ff4d4d;
+    color: #000;
+}
+
+.page-title {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 2px;
+}
+</style>
+
+<div class="container">
+    <div class="glass-card p-4 mb-5">
+
+        <div class="row align-items-center mb-4">
+            <div class="col-md-6">
+                <h3 class="page-title">EXAM HALL LIST</h3>
+                <p class="text-secondary">View the uploaded exam hall details</p>
+            </div>
+
+            <div class="col-md-6 text-md-end">
+                <a href="{% url 'hall_add' %}" class="btn neon-btn me-2">
+                    <i class="bi bi-plus-circle"></i> Add Exam Hall
+                </a>
+
+                <!-- Delete Selected -->
+                <button type="submit" form="bulkDeleteForm"
+                        class="btn neon-btn-danger">
+                    <i class="bi bi-trash"></i> Delete Selected
+                </button>
+            </div>
+        </div>
+
+        <form method="post" action="{% url 'hall_bulk_delete' %}" id="bulkDeleteForm">
+            {% csrf_token %}
+
+            <div class="table-responsive">
+                <table class="table glass-table table-hover">
+                    <thead>
+                        <tr>
+                            <th>
+                                <input type="checkbox" id="selectAll">
+                            </th>
+                            <th>#</th>
+                            <th>Hall No</th>
+                            <th>Department</th>
+                            <th>Row</th>
+                            <th>Column</th>
+                            <th>Max Row</th>
+                            <th>Max Column</th>
+                            <th>Seats</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for details in hall_list %}
+                        <tr>
+                            <td>
+                                <input type="checkbox"
+                                       name="selected_halls"
+                                       value="{{ details.id }}">
+                            </td>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ details.hall_number }}</td>
+                            <td>{{ details.department }}</td>
+                            <td>{{ details.row }}</td>
+                            <td>{{ details.column }}</td>
+                            <td>{{ details.max_row }}</td>
+                            <td>{{ details.max_column }}</td>
+                            <td>{{ details.no_of_seat }}</td>
+                            <td>
+                                <a href="{% url 'hall_edit' details.pk %}"
+                                   class="btn btn-sm neon-btn me-2">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+
+                                <a href="{% url 'hall_delete' details.pk %}"
+                                   class="btn btn-sm neon-btn">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="10" class="text-center text-muted">
+                                No Exam Halls Found
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<!-- Select All Script -->
+<script>
+document.getElementById("selectAll").addEventListener("click", function () {
+    const checkboxes = document.querySelectorAll(
+        'input[name="selected_halls"]'
+    );
+    checkboxes.forEach(cb => cb.checked = this.checked);
+});
+</script>
+{% endblock %}

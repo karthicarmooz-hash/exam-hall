@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+
+{% block title %}Create Exam{% endblock %}
+
+{% block content %}
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+
+/* GLASS CARD */
+.glass-card{
+background:rgba(255,255,255,0.06);
+backdrop-filter:blur(20px);
+border-radius:20px;
+border:1px solid rgba(255,255,255,0.1);
+box-shadow:0 0 30px rgba(199,125,255,0.25);
+}
+
+/* TITLE */
+.page-title{
+font-family:'Orbitron',sans-serif;
+letter-spacing:2px;
+}
+
+/* INPUTS */
+.form-control,.form-select{
+background:rgba(255,255,255,0.08);
+border:1px solid rgba(255,255,255,0.2);
+color:#fff;
+}
+
+/* MODERN BUTTONS */
+.btn-modern{
+display:inline-flex;
+align-items:center;
+gap:8px;
+padding:10px 18px;
+border-radius:12px;
+border:none;
+color:#fff;
+background:linear-gradient(135deg,#c77dff,#7b2cff);
+box-shadow:0 4px 20px rgba(199,125,255,0.5);
+transition:0.3s;
+}
+
+.btn-modern:hover{
+transform:translateY(-3px);
+box-shadow:0 6px 30px rgba(199,125,255,0.8);
+}
+
+.btn-success-modern{
+background:linear-gradient(135deg,#2ecc71,#27ae60);
+color:#fff;
+}
+
+.btn-danger-modern{
+background:linear-gradient(135deg,#ff4d4d,#cc0000);
+color:#fff;
+}
+
+/* SUBJECT CARD */
+.subject-card{
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.1);
+padding:15px;
+border-radius:14px;
+margin-bottom:15px;
+transition:0.3s;
+}
+
+.subject-card:hover{
+box-shadow:0 0 15px rgba(199,125,255,0.4);
+}
+
+/* SELECT2 DARK FIX */
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple{
+background:rgba(255,255,255,0.08);
+border:1px solid rgba(255,255,255,0.2);
+color:#fff;
+}
+
+.select2-dropdown{
+background:#1a0633;
+color:#fff;
+}
+
+.select2-results__option{
+color:#fff;
+}
+
+</style>
+
+<div class="container mt-4">
+
+<div class="glass-card p-4">
+
+<h3 class="page-title mb-4">CREATE EXAM</h3>
+
+{% if messages %}
+{% for message in messages %}
+<div class="alert alert-danger">
+{{ message }}
+</div>
+{% endfor %}
+{% endif %}
+
+<form method="POST">
+{% csrf_token %}
+
+<!-- DATE + SESSION -->
+<div class="row mb-4">
+
+<div class="col-md-6">
+<label>Date</label>
+<input type="date" name="exam_date" class="form-control" required>
+</div>
+
+<div class="col-md-6">
+<label>Session</label>
+<select name="session" class="form-select">
+<option value="FN">Forenoon</option>
+<option value="AN">Afternoon</option>
+</select>
+</div>
+
+</div>
+
+<hr>
+
+<!-- HALLS -->
+<h5 class="mb-3">🏫 Select Halls</h5>
+
+<select name="hall_ids[]" id="hall_select" class="form-select mb-4" multiple></select>
+
+<hr>
+
+<!-- SUBJECTS -->
+<h5 class="mb-3">📚 Subjects</h5>
+
+<div id="subjects-container"></div>
+
+<div class="d-flex gap-3 mt-3">
+<button type="button" onclick="addSubject()" class="btn-modern">
+➕ Add Subject
+</button>
+
+<button type="submit" class="btn-modern btn-success-modern">
+✔ Create Exam
+</button>
+</div>
+
+</form>
+</div>
+</div>
+
+<!-- JS -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+
+const subjects = JSON.parse('{{ subjects|escapejs }}');
+const subjectDeptMap = JSON.parse('{{ subject_dept_map|escapejs }}');
+const halls = JSON.parse('{{ halls|escapejs }}');
+
+let subjectIndex = 0;
+
+/* ADD SUBJECT */
+function addSubject(){
+
+const container = document.getElementById("subjects-container");
+
+const index = subjectIndex;
+
+const div = document.createElement("div");
+div.classList.add("subject-card");
+
+div.innerHTML = `
+<div class="row">
+
+<div class="col-md-4">
+<label>Subject</label>
+<select name="subject_id[]" id="subject_${index}" class="form-select" required>
+<option value="">Select</option>
+</select>
+</div>
+
+<div class="col-md-6">
+<label>Departments</label>
+<select name="departments_${index}[]" id="dept_${index}" class="form-select" multiple></select>
+</div>
+
+<div class="col-md-2 d-flex align-items-end">
+<button type="button" class="btn-modern btn-danger-modern w-100" onclick="removeRow(this)">
+❌ Remove
+</button>
+</div>
+
+</div>
+`;
+
+container.appendChild(div);
+
+/* populate subjects */
+const subjectSelect = document.getElementById(`subject_${index}`);
+
+subjects.forEach(s=>{
+let opt = document.createElement("option");
+opt.value = s.id;
+opt.textContent = s.code;
+subjectSelect.appendChild(opt);
+});
+
+/* init select2 */
+$(`#subject_${index}`).select2({ width:'100%' });
+$(`#dept_${index}`).select2({ width:'100%' });
+
+/* change event */
+$(`#subject_${index}`).on("change", function(){
+updateDepartments(this.value, index);
+});
+
+subjectIndex++;
+}
+
+/* REMOVE */
+function removeRow(btn){
+btn.closest(".subject-card").remove();
+}
+
+/* AUTO DEPT */
+function updateDepartments(subjectId,index){
+
+const deptSelect = $(`#dept_${index}`);
+deptSelect.empty();
+
+if(subjectDeptMap[subjectId]){
+subjectDeptMap[subjectId].forEach(d=>{
+let opt = new Option(d,d,true,true);
+deptSelect.append(opt);
+});
+deptSelect.trigger('change');
+}
+}
+
+/* INIT */
+$(document).ready(function(){
+
+addSubject();
+
+/* halls */
+const hallSelect = $("#hall_select");
+
+halls.forEach(h=>{
+let opt = new Option(`${h.name} (${h.capacity})`, h.id);
+hallSelect.append(opt);
+});
+
+hallSelect.select2({
+width:'100%',
+placeholder:"Select halls"
+});
+
+});
+
+</script>
+
+{% endblock %}

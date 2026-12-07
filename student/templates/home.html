@@ -1,0 +1,214 @@
+{% extends 'base.html' %}
+{% load groups %}
+
+{% block hero %}
+
+<style>
+
+/* HERO SECTION */
+.hero{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    position:relative;
+    overflow:hidden;
+    padding:20px;
+}
+
+/* BACKGROUND */
+.hero{
+    background:
+    radial-gradient(circle at 20% 30%, rgba(199,125,255,0.25), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(140,40,255,0.18), transparent 45%),
+    linear-gradient(180deg,#2b0a4d 0%,#1a0633 40%,#0d021a 100%);
+}
+
+/* CONTENT */
+.hero-content{
+    position:relative;
+    z-index:10;
+    max-width:800px;
+}
+
+/* TITLE */
+.hero h1{
+    font-family:'Orbitron',sans-serif;
+    font-size:clamp(3rem, 8vw, 6rem);
+    letter-spacing:6px;
+    line-height:1.1;
+    background:linear-gradient(90deg,#fff,#c77dff);
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    text-shadow:0 0 20px rgba(199,125,255,0.6);
+}
+
+/* SUBTEXT */
+.hero p{
+    margin-top:20px;
+    font-size:1.3rem;
+    color:#ddd;
+}
+
+/* BUTTON */
+.explore-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    margin-top:35px;
+    padding:14px 36px;
+    border-radius:12px;
+    text-decoration:none;
+    font-weight:600;
+    color:#fff;
+    background:linear-gradient(120deg,#c77dff,#7b2cff);
+    box-shadow:0 0 25px rgba(199,125,255,0.7);
+    transition:0.3s;
+}
+
+.explore-btn:hover{
+    transform:translateY(-4px) scale(1.03);
+    box-shadow:0 0 40px rgba(199,125,255,1);
+}
+
+/* ARROW ANIMATION */
+.arrow{
+    animation:move 1.2s infinite;
+}
+
+@keyframes move{
+0%{transform:translateX(0)}
+50%{transform:translateX(6px)}
+100%{transform:translateX(0)}
+}
+
+/* GLOW RING */
+.neon-ring{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:380px;
+height:380px;
+border-radius:50%;
+background:radial-gradient(circle, rgba(199,125,255,0.3), transparent 70%);
+filter:blur(40px);
+z-index:1;
+}
+
+/* FLOATING PARTICLES */
+.particle{
+position:absolute;
+width:4px;
+height:4px;
+background:#c77dff;
+border-radius:50%;
+opacity:0.6;
+animation:float 10s linear infinite;
+}
+
+@keyframes float{
+0%{transform:translateY(0)}
+100%{transform:translateY(-100vh)}
+}
+
+/* FEATURES SECTION */
+.features{
+padding:80px 20px;
+text-align:center;
+}
+
+.features h2{
+font-family:'Orbitron',sans-serif;
+margin-bottom:40px;
+}
+
+.feature-box{
+background:rgba(255,255,255,0.05);
+border:1px solid rgba(255,255,255,0.1);
+border-radius:16px;
+padding:30px;
+transition:0.3s;
+}
+
+.feature-box:hover{
+transform:translateY(-10px);
+box-shadow:0 0 20px rgba(199,125,255,0.5);
+}
+
+</style>
+
+<!-- HERO -->
+<section class="hero">
+
+<div class="neon-ring"></div>
+
+<div class="hero-content">
+
+<h1>EXAM</h1>
+<h1>MANAGEMENT</h1>
+
+<p>Smart Seating • Student Allocation • Powerful Reports</p>
+
+{% if user.is_superuser or user|has_group:"Teacher" %}
+<a href="{% url 'dashboard_menu' %}" class="explore-btn">
+Explore Dashboard
+<span class="arrow">➜</span>
+</a>
+{% endif %}
+
+</div>
+
+</section>
+
+<!-- FEATURES -->
+<section class="features container">
+
+<h2>Why Use This System?</h2>
+
+<div class="row g-4">
+
+<div class="col-md-4">
+<div class="feature-box">
+<i class="bi bi-grid-3x3-gap fs-1"></i>
+<h4 class="mt-3">Smart Seating</h4>
+<p>Automatically allocate seats efficiently.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="feature-box">
+<i class="bi bi-people fs-1"></i>
+<h4 class="mt-3">Student Management</h4>
+<p>Upload and manage students easily.</p>
+</div>
+</div>
+
+<div class="col-md-4">
+<div class="feature-box">
+<i class="bi bi-bar-chart fs-1"></i>
+<h4 class="mt-3">Reports</h4>
+<p>Generate powerful exam reports instantly.</p>
+</div>
+</div>
+
+</div>
+
+</section>
+
+<script>
+
+/* PARTICLES */
+for(let i=0;i<40;i++){
+let p=document.createElement("div");
+p.className="particle";
+p.style.left=Math.random()*100+"%";
+p.style.top=Math.random()*100+"%";
+p.style.animationDuration=(5+Math.random()*10)+"s";
+document.body.appendChild(p);
+}
+
+</script>
+
+{% endblock %}

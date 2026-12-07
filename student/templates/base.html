@@ -1,0 +1,292 @@
+{% load custom_tags %}
+{% load user_filters %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Exam Management{% endblock %}</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css">
+
+<style>
+
+/* BODY */
+body{
+background:linear-gradient(135deg,#0a0218,#1a0433,#3b136f);
+color:white;
+margin:0;
+opacity:0;
+transition:0.4s;
+}
+body.loaded{opacity:1;}
+
+.light-mode{
+background:linear-gradient(135deg,#ffffff,#eaeaea);
+color:#111;
+}
+
+/* NAVBAR */
+.navbar{
+padding:15px 25px;
+background:rgba(0,0,0,0.5);
+backdrop-filter:blur(10px);
+}
+
+/* HAMBURGER */
+.hamburger{
+width:22px;
+height:16px;
+display:flex;
+flex-direction:column;
+justify-content:space-between;
+cursor:pointer;
+}
+.hamburger span{
+height:2px;
+background:white;
+transition:0.3s;
+}
+
+.hamburger.active span:nth-child(1){
+transform:rotate(45deg) translate(5px,5px);
+}
+.hamburger.active span:nth-child(2){
+opacity:0;
+}
+.hamburger.active span:nth-child(3){
+transform:rotate(-45deg) translate(5px,-5px);
+}
+
+/* SIDE MENU */
+.side-menu{
+position:fixed;
+top:0;
+left:-300px;
+width:270px;
+height:100%;
+background:#111;
+transition:0.4s;
+z-index:9999;
+padding:25px 15px;
+}
+.side-menu.active{left:0;}
+
+.light-mode .side-menu{
+background:#fff;
+color:#000;
+}
+
+/* CLOSE */
+.close-btn{
+position:absolute;
+top:15px;
+right:15px;
+cursor:pointer;
+}
+
+/* LINKS */
+.menu-links{
+list-style:none;
+padding:0;
+margin-top:40px;
+}
+
+.menu-links li{
+margin:8px 0;
+}
+
+.menu-links a{
+display:flex;
+align-items:center;
+gap:12px;
+padding:12px;
+border-radius:10px;
+color:#ccc;
+text-decoration:none;
+transition:0.3s;
+}
+
+.menu-links a i{
+font-size:18px;
+}
+
+.menu-links a:hover{
+background:#c77dff;
+color:#fff;
+transform:translateX(5px);
+}
+
+.menu-links a.active{
+background:#c77dff;
+color:#fff;
+}
+
+/* OVERLAY */
+.overlay{
+position:fixed;
+width:100%;
+height:100%;
+background:transparent; /* invisible click layer */
+z-index:9998;
+display:none;
+}
+.overlay.active{
+display:block;
+}
+
+/* THEME ICON */
+.theme-icon{
+transition:0.5s;
+}
+.rotate{
+transform:rotate(360deg) scale(1.2);
+}
+
+.page-container{
+padding:60px 20px;
+}
+.hero{margin-top:60px;}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar d-flex justify-content-between align-items-center">
+
+<div id="menuBtn">
+<div class="hamburger" id="hamburger">
+<span></span>
+<span></span>
+<span></span>
+</div>
+</div>
+
+<a href="{% url 'home' %}" class="text-white text-decoration-none fw-bold">EXAM SYSTEM</a>
+
+<button id="themeToggle" class="btn btn-sm btn-outline-light">
+<i class="bi bi-moon theme-icon" id="themeIcon"></i>
+</button>
+
+</nav>
+
+<!-- SIDE MENU -->
+<div class="side-menu" id="sideMenu">
+
+<div class="close-btn" id="closeBtn">
+<i class="bi bi-x-lg fs-5"></i>
+</div>
+
+{% if request.user.is_authenticated %}
+<p class="mb-3 fw-bold">{{ request.user.username }}</p>
+{% endif %}
+
+<ul class="menu-links">
+
+{% if request.user.is_authenticated %}
+
+{% if request.user|is_teacher_filter %}
+<li><a href="{% url 'home' %}"><i class="bi bi-house-door"></i> Home</a></li>
+<li><a href="{% url 'upload_exam_hall' %}"><i class="bi bi-cloud-upload"></i> Upload Hall</a></li>
+<li><a href="{% url 'hall_list' %}"><i class="bi bi-building"></i> Hall List</a></li>
+<li><a href="{% url 'student_upload' %}"><i class="bi bi-person-plus"></i> Student Upload</a></li>
+<li><a href="{% url 'student_list' %}"><i class="bi bi-people"></i> Student List</a></li>
+<li><a href="{% url 'exam_list' %}"><i class="bi bi-journal-text"></i> Exams</a></li>
+<li><a href="{% url 'report' %}"><i class="bi bi-bar-chart"></i> Reports</a></li>
+{% elif request.user|is_student_filter %}
+<li><a href="{% url 'student_dashboard' %}"><i class="bi bi-chair"></i> My Seat</a></li>
+{% endif %}
+
+<li><a href="{% url 'logout' %}"><i class="bi bi-box-arrow-right"></i> Logout</a></li>
+
+{% else %}
+<li><a href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right"></i> Login</a></li>
+{% endif %}
+
+</ul>
+
+</div>
+
+<!-- CLICK ANYWHERE LAYER -->
+<div class="overlay" id="overlay"></div>
+
+{% block hero %}{% endblock %}
+
+<div class="page-container">
+{% block content %}{% endblock %}
+</div>
+
+<script>
+
+const menuBtn = document.getElementById('menuBtn');
+const hamburger = document.getElementById('hamburger');
+const sideMenu = document.getElementById('sideMenu');
+const overlay = document.getElementById('overlay');
+const closeBtn = document.getElementById('closeBtn');
+
+function openMenu(){
+sideMenu.classList.add('active');
+overlay.classList.add('active');
+hamburger.classList.add('active');
+}
+
+function closeMenu(){
+sideMenu.classList.remove('active');
+overlay.classList.remove('active');
+hamburger.classList.remove('active');
+}
+
+menuBtn.onclick = openMenu;
+closeBtn.onclick = closeMenu;
+
+/* CLICK ANYWHERE OUTSIDE */
+document.addEventListener("click", function(e){
+if(
+sideMenu.classList.contains("active") &&
+!sideMenu.contains(e.target) &&
+!menuBtn.contains(e.target)
+){
+closeMenu();
+}
+});
+
+/* THEME TOGGLE */
+const toggle = document.getElementById("themeToggle");
+const icon = document.getElementById("themeIcon");
+
+toggle.onclick = () => {
+
+icon.classList.add("rotate");
+setTimeout(()=>icon.classList.remove("rotate"),500);
+
+document.body.classList.toggle("light-mode");
+
+if(document.body.classList.contains("light-mode")){
+icon.classList.replace("bi-moon","bi-sun");
+}else{
+icon.classList.replace("bi-sun","bi-moon");
+}
+
+localStorage.setItem("theme",
+document.body.classList.contains("light-mode") ? "light" : "dark");
+
+};
+
+if(localStorage.getItem("theme")==="light"){
+document.body.classList.add("light-mode");
+icon.classList.replace("bi-moon","bi-sun");
+}
+
+/* LOAD */
+window.onload = () => {
+document.body.classList.add("loaded");
+};
+
+</script>
+
+</body>
+</html>
