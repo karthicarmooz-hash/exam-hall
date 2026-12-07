@@ -74,11 +74,12 @@ USE_TZ = True
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
 STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # ⚡ IMPORTANT: Login URLs
-LOGIN_URL = ' accounts/login/'              # Where @login_required redirects
+LOGIN_URL = 'accounts/login/'              # Where @login_required redirects
 LOGIN_REDIRECT_URL = '/student/dashboard/'  # After login
 LOGOUT_REDIRECT_URL = ' accounts/login/'    # After logout
