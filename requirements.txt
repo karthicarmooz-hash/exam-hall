@@ -548,3 +548,4 @@ zope.traversing==5.0
 zope.viewlet==5.0
 zstandard==0.23.0
 gunicorn
+whitenoise
